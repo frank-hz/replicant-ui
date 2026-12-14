@@ -1,0 +1,928 @@
+/* =========================================================
+   Replicant — librería CSS ligera
+   Basada en el estilo de la referencia: azul vivo, bordes
+   suaves, anillo de foco doble y fondo gris azulado.
+   ========================================================= */
+/* ---------- 1. Tokens (no dependen del tema) ---------- */
+:root {
+  --rp-radius-sm: 6px;
+  --rp-radius: 10px;
+  --rp-radius-lg: 14px;
+  --rp-space: 8px;
+  --rp-height: 48px;
+  --rp-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --rp-text-sm: 0.875rem;
+  --rp-text-md: 1rem;
+  --rp-text-lg: 1.125rem;
+  --rp-ease: 150ms ease;
+}
+
+/* ---------- 1b. Temas ----------
+   Un tema = valores "semilla". El resto (hover, soft, ring...) se calcula solo.
+   Se activa con data-rp-theme en <html> o en cualquier contenedor.
+   Se pueden combinar: data-rp-theme="dark violet".
+
+   Para crear tu propio tema basta con:
+   [data-rp-theme~="mitema"] { --rp-primary: #e11d48; }
+*/
+:root,
+[data-rp-theme~="light"] {
+  color-scheme: light;
+  --rp-primary: #1f5eff;
+  --rp-success: #22b36b;
+  --rp-warning: #f59e2a;
+  --rp-danger: #ef4444;
+  --rp-bg: #f5f7fb;
+  --rp-surface: #ffffff;
+  --rp-border: #d5dbe7;
+  --rp-border-strong: #b9c2d4;
+  --rp-text: #1d2433;
+  --rp-text-muted: #6b7489;
+  --rp-text-subtle: #a3abbd;
+  --rp-track: #e6eaf2;
+  --rp-hover: #fafbfd;
+  --rp-shadow: 0 1px 2px rgba(29, 36, 51, .06), 0 4px 12px rgba(29, 36, 51, .06);
+  --rp-shadow-lg: 0 12px 32px rgba(29, 36, 51, .16);
+}
+
+[data-rp-theme~="dark"] {
+  color-scheme: dark;
+  --rp-bg: #0f1420;
+  --rp-surface: #181f2f;
+  --rp-border: #2b3449;
+  --rp-border-strong: #3d4963;
+  --rp-text: #e8ecf5;
+  --rp-text-muted: #9aa5bd;
+  --rp-text-subtle: #667189;
+  --rp-track: #263048;
+  --rp-hover: #1d2538;
+  --rp-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 12px rgba(0, 0, 0, .3);
+  --rp-shadow-lg: 0 12px 32px rgba(0, 0, 0, .55);
+}
+
+/* Temas de marca: solo cambian el color principal */
+[data-rp-theme~="emerald"] {
+  --rp-primary: #0f9d6b;
+}
+
+[data-rp-theme~="violet"] {
+  --rp-primary: #7c3aed;
+}
+
+[data-rp-theme~="sunset"] {
+  --rp-primary: #ea580c;
+}
+
+/* Valores derivados: se recalculan en cada ámbito de tema */
+:root,
+[data-rp-theme] {
+  --rp-primary-hover: color-mix(in srgb, var(--rp-primary) 85%, #000);
+  --rp-primary-soft: color-mix(in srgb, var(--rp-primary) 12%, var(--rp-surface));
+  --rp-ring: color-mix(in srgb, var(--rp-primary) 30%, var(--rp-surface));
+  --rp-success-soft: color-mix(in srgb, var(--rp-success) 16%, var(--rp-surface));
+  --rp-warning-soft: color-mix(in srgb, var(--rp-warning) 16%, var(--rp-surface));
+  --rp-danger-soft: color-mix(in srgb, var(--rp-danger) 14%, var(--rp-surface));
+  --rp-focus: 0 0 0 1px var(--rp-primary), 0 0 0 4px var(--rp-ring);
+}
+
+/* ---------- 2. Base (sin reset global) ----------
+   Solo afecta a elementos con clases rp-*.
+   Añade .rp-root a <body> (o a un contenedor) para fuente, color y fondo. */
+[class*="rp-"],
+[class*="rp-"]::before,
+[class*="rp-"]::after {
+  box-sizing: border-box;
+}
+
+[class*="rp-"][hidden] {
+  display: none !important;
+}
+
+.rp-root {
+  margin: 0;
+  font-family: var(--rp-font);
+  font-size: var(--rp-text-md);
+  line-height: 1.5;
+  color: var(--rp-text);
+  background: var(--rp-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  [class*="rp-"],
+  [class*="rp-"]::before,
+  [class*="rp-"]::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
+
+/* ---------- 3. Grid ---------- */
+.rp-container {
+  width: min(100% - 2rem, 1200px);
+  margin-inline: auto;
+}
+
+.rp-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: calc(var(--rp-space) * 3);
+}
+
+.rp-col-12 {
+  grid-column: span 12;
+}
+
+.rp-col-8 {
+  grid-column: span 8;
+}
+
+.rp-col-6 {
+  grid-column: span 6;
+}
+
+.rp-col-4 {
+  grid-column: span 4;
+}
+
+.rp-col-3 {
+  grid-column: span 3;
+}
+
+/* Grid automático: columnas que se adaptan solas */
+.rp-grid-auto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: calc(var(--rp-space) * 3);
+}
+
+@media (max-width: 768px) {
+  .rp-grid>[class*="rp-col-"] {
+    grid-column: span 12;
+  }
+}
+
+.rp-stack {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--rp-space) * 2);
+}
+
+.rp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--rp-space) * 2);
+}
+
+/* ---------- 4. Card ---------- */
+.rp-card {
+  background: var(--rp-surface);
+  border: 1px solid var(--rp-border);
+  border-radius: var(--rp-radius-lg);
+  padding: calc(var(--rp-space) * 3);
+  box-shadow: var(--rp-shadow);
+}
+
+.rp-card-title {
+  margin: 0 0 var(--rp-space);
+  font-size: var(--rp-text-lg);
+  font-weight: 600;
+}
+
+.rp-card-text {
+  margin: 0;
+  color: var(--rp-text-muted);
+}
+
+.rp-card-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--rp-space);
+  margin-top: calc(var(--rp-space) * 3);
+}
+
+/* ---------- 5. Form ---------- */
+.rp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rp-label {
+  font-size: var(--rp-text-md);
+  color: var(--rp-text-muted);
+}
+
+.rp-hint {
+  font-size: var(--rp-text-sm);
+  color: var(--rp-text-subtle);
+}
+
+.rp-field.rp-is-error .rp-input,
+.rp-field.rp-is-error .rp-select {
+  border-color: var(--rp-danger);
+}
+
+.rp-field.rp-is-error .rp-hint {
+  color: var(--rp-danger);
+}
+
+/* ---------- 6. Input / Select ---------- */
+.rp-input,
+.rp-select {
+  width: 100%;
+  height: var(--rp-height);
+  padding: 0 calc(var(--rp-space) * 2);
+  font: inherit;
+  color: var(--rp-text);
+  background: var(--rp-surface);
+  border: 1px solid var(--rp-border);
+  border-radius: var(--rp-radius);
+  transition: border-color var(--rp-ease), box-shadow var(--rp-ease);
+}
+
+.rp-input::placeholder {
+  color: var(--rp-text-subtle);
+}
+
+.rp-input:hover,
+.rp-select:hover {
+  border-color: var(--rp-border-strong);
+}
+
+.rp-input:focus,
+.rp-select:focus {
+  outline: none;
+  border-color: var(--rp-primary);
+  box-shadow: var(--rp-focus);
+}
+
+.rp-input:disabled,
+.rp-select:disabled {
+  background: var(--rp-bg);
+  color: var(--rp-text-subtle);
+  cursor: not-allowed;
+}
+
+.rp-select {
+  appearance: none;
+  padding-right: 44px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%236b7489'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 18px center;
+}
+
+/* Input con prefijo (ej. https://) */
+.rp-input-group {
+  display: flex;
+  border: 1px solid var(--rp-border);
+  border-radius: var(--rp-radius);
+  background: var(--rp-surface);
+  overflow: hidden;
+  transition: box-shadow var(--rp-ease), border-color var(--rp-ease);
+}
+
+.rp-input-group:focus-within {
+  border-color: var(--rp-primary);
+  box-shadow: var(--rp-focus);
+}
+
+.rp-input-group .rp-input {
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.rp-input-addon {
+  display: flex;
+  align-items: center;
+  padding: 0 calc(var(--rp-space) * 2);
+  color: var(--rp-text-subtle);
+  border-right: 1px solid var(--rp-border);
+  white-space: nowrap;
+}
+
+/* Input search */
+.rp-search {
+  position: relative;
+}
+
+.rp-search .rp-input {
+  padding-left: 44px;
+}
+
+.rp-search::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3abbd' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+
+.rp-search .rp-input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+/* ---------- 7. Button ---------- */
+.rp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rp-space);
+  height: var(--rp-height);
+  padding: 0 calc(var(--rp-space) * 3);
+  font: inherit;
+  font-weight: 600;
+  color: var(--rp-text);
+  background: var(--rp-surface);
+  border: 1px solid var(--rp-border);
+  border-radius: var(--rp-radius);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background var(--rp-ease), border-color var(--rp-ease), box-shadow var(--rp-ease);
+}
+
+.rp-btn:hover {
+  border-color: var(--rp-border-strong);
+}
+
+.rp-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--rp-focus);
+}
+
+.rp-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.rp-btn-primary {
+  color: #fff;
+  background: var(--rp-primary);
+  border-color: var(--rp-primary);
+}
+
+.rp-btn-primary:hover {
+  background: var(--rp-primary-hover);
+  border-color: var(--rp-primary-hover);
+}
+
+.rp-btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--rp-primary);
+}
+
+.rp-btn-ghost:hover {
+  background: var(--rp-primary-soft);
+  border-color: transparent;
+}
+
+.rp-btn-danger {
+  color: #fff;
+  background: var(--rp-danger);
+  border-color: var(--rp-danger);
+}
+
+.rp-btn-sm {
+  height: 36px;
+  padding: 0 calc(var(--rp-space) * 2);
+  font-size: var(--rp-text-sm);
+}
+
+.rp-btn-block {
+  width: 100%;
+}
+
+/* ---------- 8. Checkbox & Radio ---------- */
+.rp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.rp-check input {
+  appearance: none;
+  margin: 0;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  background: var(--rp-surface);
+  border: 1px solid var(--rp-border-strong);
+  border-radius: var(--rp-radius-sm);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background var(--rp-ease), border-color var(--rp-ease), box-shadow var(--rp-ease);
+}
+
+.rp-check input:focus-visible {
+  outline: none;
+  box-shadow: var(--rp-focus);
+}
+
+.rp-check input[type="checkbox"]::after {
+  content: "";
+  width: 6px;
+  height: 11px;
+  border: solid #fff;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg) translate(-1px, -1px) scale(0);
+  transition: transform var(--rp-ease);
+}
+
+.rp-check input[type="checkbox"]:checked {
+  background: var(--rp-primary);
+  border-color: var(--rp-primary);
+}
+
+.rp-check input[type="checkbox"]:checked::after {
+  transform: rotate(45deg) translate(-1px, -1px) scale(1);
+}
+
+/* Estado indeterminado (se activa con JS: el.indeterminate = true) */
+.rp-check input[type="checkbox"]:indeterminate {
+  border-color: var(--rp-primary);
+  box-shadow: 0 0 0 3px var(--rp-ring);
+}
+
+.rp-check input[type="checkbox"]:indeterminate::after {
+  width: 10px;
+  height: 2.5px;
+  border: 0;
+  background: var(--rp-primary);
+  border-radius: 2px;
+  transform: none;
+}
+
+.rp-check input[type="radio"] {
+  border-radius: 50%;
+}
+
+.rp-check input[type="radio"]::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  transform: scale(0);
+  transition: transform var(--rp-ease);
+}
+
+.rp-check input[type="radio"]:checked {
+  background: var(--rp-primary);
+  border-color: var(--rp-primary);
+}
+
+.rp-check input[type="radio"]:checked::after {
+  transform: scale(1);
+}
+
+.rp-check input:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+/* Switch */
+.rp-switch input {
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  border-color: var(--rp-border);
+}
+
+.rp-switch input::after {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--rp-text-muted);
+  border: 0;
+  transform: translateX(-10px);
+  transition: transform var(--rp-ease), background var(--rp-ease);
+}
+
+.rp-switch input:checked {
+  background: var(--rp-primary);
+  border-color: var(--rp-primary);
+}
+
+.rp-switch input:checked::after {
+  background: #fff;
+  transform: translateX(10px);
+}
+
+/* ---------- 9. Tags / Badges ---------- */
+.rp-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  font-size: var(--rp-text-sm);
+  font-weight: 500;
+  border-radius: var(--rp-radius-sm);
+  background: var(--rp-primary-soft);
+  color: var(--rp-primary);
+}
+
+.rp-tag-success {
+  background: var(--rp-success-soft);
+  color: var(--rp-success);
+}
+
+.rp-tag-warning {
+  background: var(--rp-warning-soft);
+  color: var(--rp-warning);
+}
+
+.rp-tag-danger {
+  background: var(--rp-danger-soft);
+  color: var(--rp-danger);
+}
+
+/* ---------- 10. Dropdown ---------- */
+.rp-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.rp-dropdown>summary {
+  list-style: none;
+}
+
+.rp-dropdown>summary::-webkit-details-marker {
+  display: none;
+}
+
+.rp-dropdown-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 100%;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  background: var(--rp-surface);
+  border: 1px solid var(--rp-border);
+  border-radius: var(--rp-radius);
+  box-shadow: var(--rp-shadow-lg);
+}
+
+.rp-dropdown-item {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  font: inherit;
+  text-align: left;
+  color: var(--rp-text);
+  background: none;
+  border: 0;
+  border-radius: var(--rp-radius-sm);
+  cursor: pointer;
+}
+
+.rp-dropdown-item:hover,
+.rp-dropdown-item:focus-visible,
+.rp-dropdown-item[aria-selected="true"] {
+  outline: none;
+  background: var(--rp-primary-soft);
+  color: var(--rp-primary);
+}
+
+/* ---------- 11. Table ---------- */
+.rp-table-wrap {
+  overflow-x: auto;
+  background: var(--rp-surface);
+  border: 1px solid var(--rp-border);
+  border-radius: var(--rp-radius-lg);
+}
+
+.rp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--rp-text-sm);
+}
+
+.rp-table th,
+.rp-table td {
+  padding: 14px 18px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.rp-table th {
+  color: var(--rp-text-muted);
+  font-weight: 500;
+  background: var(--rp-bg);
+}
+
+.rp-table tbody tr {
+  border-top: 1px solid var(--rp-border);
+}
+
+.rp-table tbody tr:hover {
+  background: var(--rp-hover);
+}
+
+/* ---------- 12. Progress bar ---------- */
+.rp-progress {
+  width: 100%;
+  height: 6px;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rp-track);
+  overflow: hidden;
+}
+
+.rp-progress::-webkit-progress-bar {
+  background: var(--rp-track);
+}
+
+.rp-progress::-webkit-progress-value {
+  background: var(--rp-primary);
+  border-radius: 999px;
+}
+
+.rp-progress::-moz-progress-bar {
+  background: var(--rp-primary);
+  border-radius: 999px;
+}
+
+/* ---------- 13. Loader ---------- */
+.rp-loader {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--rp-primary-soft);
+  border-top-color: var(--rp-primary);
+  border-radius: 50%;
+  animation: rp-spin .7s linear infinite;
+}
+
+.rp-loader-sm {
+  width: 18px;
+  height: 18px;
+  border-width: 2px;
+}
+
+@keyframes rp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- 14. Modal (usa <dialog>) ---------- */
+.rp-modal {
+  width: min(100% - 2rem, 480px);
+  padding: calc(var(--rp-space) * 3);
+  color: var(--rp-text);
+  background: var(--rp-surface);
+  border: 0;
+  border-radius: var(--rp-radius-lg);
+  box-shadow: var(--rp-shadow-lg);
+}
+
+.rp-modal::backdrop {
+  background: rgba(29, 36, 51, .45);
+}
+
+.rp-modal[open] {
+  animation: rp-pop .18s ease-out;
+}
+
+.rp-modal-title {
+  margin: 0 0 var(--rp-space);
+  font-size: var(--rp-text-lg);
+  font-weight: 600;
+}
+
+.rp-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--rp-space);
+  margin-top: calc(var(--rp-space) * 3);
+}
+
+@keyframes rp-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(.98);
+  }
+}
+
+/* ---------- 15. Toast ---------- */
+.rp-toast-region {
+  position: fixed;
+  z-index: 50;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--rp-space);
+}
+
+.rp-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 280px;
+  max-width: 380px;
+  padding: 14px 18px;
+  background: var(--rp-surface);
+  border: 1px solid var(--rp-border);
+  border-left: 4px solid var(--rp-primary);
+  border-radius: var(--rp-radius);
+  box-shadow: var(--rp-shadow-lg);
+  font-size: var(--rp-text-sm);
+  animation: rp-pop .2s ease-out;
+}
+
+.rp-toast-success {
+  border-left-color: var(--rp-success);
+}
+
+.rp-toast-warning {
+  border-left-color: var(--rp-warning);
+}
+
+.rp-toast-danger {
+  border-left-color: var(--rp-danger);
+}
+
+/* ---------- 16. Loading view ----------
+   Pantalla completa: <div class="rp-loading" hidden>…</div>
+   Dentro de un contenedor: añade .rp-relative al padre y .rp-loading-local */
+.rp-relative {
+  position: relative;
+}
+
+.rp-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: var(--rp-text-muted);
+  background: color-mix(in srgb, var(--rp-bg) 82%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.rp-loading .rp-loader {
+  width: 44px;
+  height: 44px;
+  border-width: 4px;
+}
+
+.rp-loading-local {
+  position: absolute;
+  z-index: 5;
+  border-radius: inherit;
+}
+
+/* ---------- 17. Skeleton ---------- */
+.rp-skeleton {
+  display: block;
+  height: 1em;
+  border-radius: var(--rp-radius-sm);
+  background: linear-gradient(90deg, var(--rp-track) 25%, color-mix(in srgb, var(--rp-track) 50%, var(--rp-surface)) 50%, var(--rp-track) 75%);
+  background-size: 200% 100%;
+  animation: rp-shimmer 1.4s ease-in-out infinite;
+}
+
+.rp-skeleton-title {
+  height: 1.4em;
+  width: 60%;
+}
+
+.rp-skeleton-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.rp-skeleton-image {
+  height: 160px;
+  border-radius: var(--rp-radius);
+}
+
+@keyframes rp-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------- 18. Image preview ----------
+   Miniatura: <button class="rp-preview"><img …></button>
+   Visor:     <dialog class="rp-lightbox">…</dialog> */
+.rp-preview {
+  position: relative;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: var(--rp-track);
+  border: 1px solid var(--rp-border);
+  border-radius: var(--rp-radius);
+  cursor: zoom-in;
+}
+
+.rp-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 250ms ease;
+}
+
+.rp-preview:hover img {
+  transform: scale(1.05);
+}
+
+.rp-preview:focus-visible {
+  outline: none;
+  box-shadow: var(--rp-focus);
+}
+
+.rp-preview::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--rp-radius-sm);
+  background: rgba(29, 36, 51, .75) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5M11 8v6M8 11h6'/%3E%3C/svg%3E") center / 16px no-repeat;
+  opacity: 0;
+  transition: opacity var(--rp-ease);
+}
+
+.rp-preview:hover::after,
+.rp-preview:focus-visible::after {
+  opacity: 1;
+}
+
+.rp-preview-sm {
+  width: 120px;
+  aspect-ratio: 1;
+}
+
+.rp-preview-wide {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.rp-lightbox {
+  width: min(92vw, 960px);
+  max-height: 92vh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.rp-lightbox::backdrop {
+  background: rgba(10, 14, 24, .85);
+}
+
+.rp-lightbox[open] {
+  animation: rp-pop .18s ease-out;
+}
+
+.rp-lightbox img {
+  display: block;
+  max-width: 100%;
+  max-height: 78vh;
+  margin: 48px auto 0;
+  border-radius: var(--rp-radius);
+}
+
+.rp-lightbox-caption {
+  margin: 12px 0 0;
+  text-align: center;
+  color: #fff;
+  font-size: var(--rp-text-sm);
+}
+
+.rp-lightbox-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+}

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es" data-rp-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Replicant — Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="replicant.css">
+</head>
+<body class="rp-root">
+<main class="rp-container rp-stack" style="padding-block: 48px;">
+
+  <header class="rp-row" style="justify-content: space-between;">
+    <h1 style="margin:0; font-size:1.5rem;">Replicant</h1>
+    <div class="rp-field" style="width:200px;">
+      <select class="rp-select" id="theme" aria-label="Tema">
+        <option value="light">Claro</option>
+        <option value="dark">Oscuro</option>
+        <option value="emerald">Emerald</option>
+        <option value="violet">Violet</option>
+        <option value="sunset">Sunset</option>
+        <option value="dark violet">Oscuro + Violet</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="rp-grid">
+    <!-- Formulario -->
+    <form class="rp-card rp-stack rp-col-6" onsubmit="event.preventDefault(); toast('Perfil guardado', 'success')">
+      <h2 class="rp-card-title">Perfil</h2>
+
+      <div class="rp-field">
+        <label class="rp-label" for="name">Nombre</label>
+        <input class="rp-input" id="name" value="Christian Bale">
+      </div>
+
+      <div class="rp-field">
+        <label class="rp-label" for="web">Sitio web</label>
+        <div class="rp-input-group">
+          <span class="rp-input-addon">https://</span>
+          <input class="rp-input" id="web" placeholder="tusitio.com">
+        </div>
+      </div>
+
+      <div class="rp-field">
+        <label class="rp-label" for="tool">Herramienta</label>
+        <select class="rp-select" id="tool">
+          <option>Framer</option><option>Sketch</option>
+          <option selected>Figma</option><option>Adobe XD</option>
+        </select>
+      </div>
+
+      <div class="rp-field rp-is-error">
+        <label class="rp-label" for="pass">Contraseña</label>
+        <input class="rp-input" id="pass" type="password" value="12345">
+        <span class="rp-hint">Usa al menos 8 caracteres.</span>
+      </div>
+
+      <div class="rp-row">
+        <span class="rp-tag rp-tag-success">Diseño</span>
+        <span class="rp-tag rp-tag-warning">Prototipo</span>
+        <span class="rp-tag">Figma</span>
+      </div>
+
+      <button class="rp-btn rp-btn-primary rp-btn-block">Guardar perfil</button>
+    </form>
+
+    <!-- Controles -->
+    <div class="rp-card rp-stack rp-col-6">
+      <h2 class="rp-card-title">Controles</h2>
+
+      <div class="rp-search"><input class="rp-input" type="search" placeholder="Buscar proyectos…"></div>
+
+      <label class="rp-check"><input type="checkbox"> Opción</label>
+      <label class="rp-check"><input type="checkbox" checked> Opción marcada</label>
+      <label class="rp-check"><input type="checkbox" id="indet"> Selección parcial</label>
+
+      <div class="rp-row">
+        <label class="rp-check"><input type="radio" name="plan" checked> Mensual</label>
+        <label class="rp-check"><input type="radio" name="plan"> Anual</label>
+      </div>
+
+      <label class="rp-check rp-switch"><input type="checkbox" checked> Notificaciones</label>
+
+      <details class="rp-dropdown">
+        <summary class="rp-btn">Acciones ▾</summary>
+        <ul class="rp-dropdown-menu">
+          <li><button class="rp-dropdown-item">Duplicar</button></li>
+          <li><button class="rp-dropdown-item" aria-selected="true">Compartir</button></li>
+          <li><button class="rp-dropdown-item">Archivar</button></li>
+        </ul>
+      </details>
+
+      <progress class="rp-progress" value="45" max="100"></progress>
+
+      <div class="rp-row">
+        <span class="rp-loader"></span>
+        <button class="rp-btn rp-btn-primary" disabled><span class="rp-loader rp-loader-sm"></span> Guardando</button>
+      </div>
+
+      <div class="rp-row">
+        <button class="rp-btn" onclick="document.getElementById('modal').showModal()">Abrir modal</button>
+        <button class="rp-btn rp-btn-ghost" onclick="toast('Enlace copiado')">Mostrar toast</button>
+        <button class="rp-btn rp-btn-ghost" onclick="showLoading()">Vista de carga</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skeleton + loading local -->
+  <div class="rp-grid">
+    <div class="rp-card rp-relative rp-col-6" id="profile">
+      <div id="profile-skeleton" class="rp-stack">
+        <div class="rp-row">
+          <span class="rp-skeleton rp-skeleton-circle"></span>
+          <div class="rp-stack" style="flex:1; gap:8px;">
+            <span class="rp-skeleton rp-skeleton-title"></span>
+            <span class="rp-skeleton" style="width:40%"></span>
+          </div>
+        </div>
+        <span class="rp-skeleton rp-skeleton-image"></span>
+        <span class="rp-skeleton"></span>
+        <span class="rp-skeleton" style="width:75%"></span>
+      </div>
+
+      <div id="profile-content" class="rp-stack" hidden>
+        <div class="rp-row">
+          <span class="rp-tag" style="width:48px;height:48px;border-radius:50%;justify-content:center;">JH</span>
+          <div>
+            <h3 class="rp-card-title" style="margin:0">Jan H.</h3>
+            <span class="rp-hint">Diseñador de producto</span>
+          </div>
+        </div>
+        <button class="rp-preview rp-preview-wide" data-preview><img alt="Portada del proyecto Aurora"></button>
+        <p class="rp-card-text">Rediseño del sistema de componentes para la app móvil.</p>
+      </div>
+    </div>
+
+    <!-- Image preview -->
+    <div class="rp-card rp-stack rp-col-6">
+      <h2 class="rp-card-title">Galería</h2>
+      <p class="rp-card-text">Haz clic en una miniatura para ampliarla.</p>
+      <div class="rp-row">
+        <button class="rp-preview rp-preview-sm" data-preview><img alt="Paisaje azul"></button>
+        <button class="rp-preview rp-preview-sm" data-preview><img alt="Atardecer"></button>
+        <button class="rp-preview rp-preview-sm" data-preview><img alt="Bosque"></button>
+      </div>
+      <div><button class="rp-btn" onclick="reloadProfile()">Recargar con skeleton</button></div>
+    </div>
+  </div>
+
+  <!-- Tabla -->
+  <div class="rp-table-wrap">
+    <table class="rp-table">
+      <thead><tr><th>Proyecto</th><th>Responsable</th><th>Estado</th><th>Progreso</th></tr></thead>
+      <tbody>
+        <tr><td>App móvil</td><td>Jan H.</td><td><span class="rp-tag rp-tag-success">Activo</span></td><td><progress class="rp-progress" value="80" max="100"></progress></td></tr>
+        <tr><td>Landing</td><td>Ana R.</td><td><span class="rp-tag rp-tag-warning">En revisión</span></td><td><progress class="rp-progress" value="50" max="100"></progress></td></tr>
+        <tr><td>Dashboard</td><td>Luis P.</td><td><span class="rp-tag rp-tag-danger">Bloqueado</span></td><td><progress class="rp-progress" value="20" max="100"></progress></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Grid automático -->
+  <div class="rp-grid-auto">
+    <article class="rp-card"><h3 class="rp-card-title">Componentes</h3><p class="rp-card-text">Piezas reutilizables listas para producción.</p></article>
+    <article class="rp-card"><h3 class="rp-card-title">Temas</h3><p class="rp-card-text">Un tema nuevo son 1–2 variables CSS.</p></article>
+    <article class="rp-card"><h3 class="rp-card-title">Sin choques</h3><p class="rp-card-text">Todo con prefijo rp- y sin reset global.</p></article>
+  </div>
+</main>
+
+<!-- Modal -->
+<dialog class="rp-modal" id="modal">
+  <h2 class="rp-modal-title">¿Archivar proyecto?</h2>
+  <p class="rp-card-text">Podrás restaurarlo desde Archivados cuando quieras.</p>
+  <form method="dialog" class="rp-modal-actions">
+    <button class="rp-btn">Cancelar</button>
+    <button class="rp-btn rp-btn-primary" onclick="toast('Proyecto archivado', 'success')">Archivar</button>
+  </form>
+</dialog>
+
+<!-- Visor de imágenes -->
+<dialog class="rp-lightbox" id="lightbox">
+  <form method="dialog"><button class="rp-btn rp-btn-sm rp-lightbox-close">Cerrar</button></form>
+  <img alt="">
+  <p class="rp-lightbox-caption"></p>
+</dialog>
+
+<!-- Vista de carga a pantalla completa -->
+<div class="rp-loading" id="loading" hidden role="status">
+  <span class="rp-loader"></span>
+  <span>Cargando…</span>
+</div>
+
+<div class="rp-toast-region" aria-live="polite"></div>
+
+<script src="replicant.js"></script>
+</body>
+</html>
